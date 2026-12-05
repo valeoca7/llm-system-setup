@@ -1,6 +1,6 @@
 # Local LLM with RAG
 
-A small, local-only RAG learning lab based on the supplied LinkedIn guide. By default it uses `qwen3:1.7b` to generate answers and `qwen3-embedding:0.6b` for retrieval. Ollama runs both models locally; `app.py` chunks `data/knowledge.txt`, stores embeddings in `storage/index.json`, retrieves the closest chunks with cosine similarity, then asks the LLM to answer only from that context.
+A small, local-only RAG learning lab. By default it uses `qwen3:1.7b` to generate answers and `qwen3-embedding:0.6b` for retrieval. Ollama runs both models locally. The `app.py` script chunks `data/knowledge.txt`, stores embeddings in `storage/index.json`, retrieves the closest chunks with cosine similarity, then asks the LLM to answer only from that context.
 
 `data/knowledge.txt` is a symlink to the repository-wide `shared/data/labs-0x-knowledge.txt`. Labs 01 and 02 therefore read and update the same canonical knowledge source.
 
@@ -32,11 +32,9 @@ To use different local models or an Ollama endpoint, set environment variables b
 LLM_MODEL=your-model EMBEDDING_MODEL=your-embedding-model OLLAMA_BASE_URL=http://127.0.0.1:11434 ./03-pull-models.sh
 ```
 
-## Review of the source implementation
+## Implementation
 
-The source guide is a good first implementation: it makes the RAG stages visible, uses the current Ollama `/api/embed` and `/api/chat` endpoints, persists a local index, and detects source-file changes by hash. Its main limitations are operational rather than conceptual: it is Ubuntu-specific, assumes `systemd`, has no integrity check for a malformed index, writes the index non-atomically, uses character chunking that can split words, and always sends the top results even when none is relevant.
-
-This lab keeps the deliberately simple JSON-index design but adds cross-platform setup, model availability checks, atomic index writes, embedding/index validation, whitespace-aware chunk boundaries, a relevance threshold, a non-interactive smoke test, environment-based configuration, and a prompt-injection boundary for the retrieved text. NumPy is unnecessary for this small lab, so cosine similarity is implemented with the Python standard library.
+The assistant uses Ollama’s `/api/embed` and `/api/chat` endpoints. It detects source-file changes by hash, validates the index and embeddings, and writes the JSON index atomically. It uses whitespace-aware chunk boundaries, computes cosine similarity with the Python standard library, and filters results by relevance before sending retrieved text as data to the model.
 
 ## Caveats
 

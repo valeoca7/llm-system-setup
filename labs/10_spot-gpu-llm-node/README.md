@@ -42,6 +42,8 @@ localhost:21434  <-----------------------'
 | `scripts/benchmark.sh` | laptop | benchmark over the tunnel -> `results/bench_results.csv` |
 | `scripts/bench_endpoints.json` | laptop | endpoints for the POC models on `localhost:21434` |
 
+The benchmark inputs, environment presets, and retained results link to the canonical files under `shared/data/spot-gpu-llm-node/`.
+
 ## 1. Bake the AMI (once, and after driver/Ollama changes)
 
 ```bash

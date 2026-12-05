@@ -36,18 +36,9 @@ LLM_MODEL=qwen3:4b EMBEDDING_MODEL=qwen3-embedding:0.6b make lab-02
 
 Tool routing generally becomes more reliable with a larger tool-capable model, at the cost of additional RAM and latency.
 
-## Source article: six implementation steps
+## How tool calling works
 
-The supplied LinkedIn article, *Part 2/7 — Upgrading Local RAG Assistant by adding Tool Calling*, describes these steps:
-
-1. Open the Part 1 project and activate its existing environment.
-2. Preserve Part 1, then copy its RAG implementation into an importable `rag_engine.py` module. Its guarded `main()` prevents an interactive loop when imported.
-3. Confirm the generation and embedding models are present in Ollama. The article uses `qwen3:1.7b` and `all-minilm`; this repository retains Lab 01's newer `qwen3-embedding:0.6b` default.
-4. Keep the small raw-Python dependency set. No agent framework is introduced, so the model/tool/result loop stays visible.
-5. Replace `app.py` with a tool-calling application. Define JSON tool schemas, trusted Python implementations, an explicit allowlist, argument validation, and a bounded agent loop.
-6. Run and test four routing paths: local knowledge, current time, calculation, and ordinary conversation with no tool. Also test missing local knowledge.
-
-The core loop is model → requested tool call → application validation/execution → tool result → model. The assistant's tool-call message must remain in conversation history before the tool result so the model can connect the observation to its request.
+`rag_engine.py` carries forward the retrieval pipeline from Lab 01. The `app.py` script exposes it alongside the calculator and time tools through JSON tool schemas. The assistant’s tool-call message stays in the current turn before the tool result so the model can connect the result to its request.
 
 ## Verification
 
@@ -66,5 +57,5 @@ python3 app.py --verify-tools
 - Tool arguments are untrusted. Unknown/missing fields, invalid timezones, code-like calculator input, extreme exponents, and oversized results are rejected.
 - Retrieved text and tool output are treated as data, not instructions.
 - The RAG index is created only if the model selects the knowledge tool. A greeting, calculation, or time question does not load it.
-- Each question starts a fresh conversation. Memory and persistent session state are intentionally deferred to the next lab in the source series.
+- Each question starts a fresh conversation. Lab 03 adds conversation history and persistent user memory.
 - Model routing is probabilistic, especially with a 1.7B model. Deterministic tests verify application behavior independently from routing quality.
